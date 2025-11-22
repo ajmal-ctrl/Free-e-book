@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>புத்தகம் (Puthagam) - Free E-Book Collection</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /*
+        Using a robust font stack that supports English and Tamil (புத்தகம்).
+        Inter is the default, followed by system sans-serif fonts which typically handle Tamil glyphs well.
+        */
+        body {
+            font-family: 'Inter', 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+            background-color: #ffffff; /* Clean white background */
+            color: #1f2937; /* Dark text */
+        }
+
+        /* Custom styles for button hover animation */
+        .nav-link {
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 50%;
+            background-color: currentColor;
+            transition: width 0.3s ease-out, left 0.3s ease-out;
+        }
+        .nav-link:hover::after, .nav-link.active::after {
+            width: 100%;
+            left: 0;
+        }
+
+        /* Custom button animation for download button */
+        .download-btn {
+            transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+        }
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Header & Navigation -->
+    <header class="shadow-md bg-white sticky top-0 z-10">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-extrabold text-indigo-600">
+                புத்தகம்
+                <span class="text-sm font-light text-gray-500 block leading-none">(Puthagam)</span>
+            </h1>
+            
+            <!-- Desktop Navigation Links -->
+            <nav class="hidden md:flex space-x-8">
+                <a href="#" onclick="navigate('home', event)" id="nav-home" class="nav-link text-lg font-medium text-gray-700 active:text-indigo-600">Home</a>
+                <a href="#" onclick="navigate('about', event)" id="nav-about" class="nav-link text-lg font-medium text-gray-700 hover:text-indigo-600">About Us</a>
+                <a href="#" onclick="navigate('contact', event)" id="nav-contact" class="nav-link text-lg font-medium text-gray-700 hover:text-indigo-600">Contact</a>
+            </nav>
+
+            <!-- Mobile Menu Button (Hamburger) -->
+            <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-gray-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+        </div>
+        
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden">
+            <nav class="px-2 pt-2 pb-3 space-y-1 sm:px-3 border-t">
+                <a href="#" onclick="navigate('home', event)" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-indigo-50 hover:text-indigo-600">Home</a>
+                <a href="#" onclick="navigate('about', event)" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-indigo-50 hover:text-indigo-600">About Us</a>
+                <a href="#" onclick="navigate('contact', event)" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-indigo-50 hover:text-indigo-600">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="app-content" class="container mx-auto px-4 py-8 md:py-12"></main>
+
+    <!-- Footer (Simple & Clean) -->
+    <footer class="mt-12 py-6 border-t border-gray-100 bg-gray-50">
+        <div class="container mx-auto px-4 text-center text-gray-600 text-sm">
+            &copy; <span id="current-year"></span> புத்தகம் (Puthagam). Promoting Public-Domain Reading.
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+
+        // --- Data for eBooks ---
+        const ebooks = [
+            { id: 1, title: "Pride and Prejudice", author: "Jane Austen", year: 1813, category: "Literature", description: "A classic novel of manners and matrimony in 19th-century England, focusing on Elizabeth Bennet." },
+            { id: 2, title: "The Adventures of Sherlock Holmes", author: "Arthur Conan Doyle", year: 1892, category: "Literature", description: "A collection of twelve short stories featuring the famous detective Sherlock Holmes." },
+            { id: 3, title: "Relativity: The Special and General Theory", author: "Albert Einstein", year: 1916, category: "Science", description: "A clear and accessible explanation of the theories of relativity for the general reader." },
+            { id: 4, title: "On the Origin of Species", author: "Charles Darwin", year: 1859, category: "Science", description: "The foundational work of evolutionary biology, introducing the concept of natural selection." },
+            { id: 5, title: "Beyond Good and Evil", author: "Friedrich Nietzsche", year: 1886, category: "Philosophy", description: "Nietzsche's critique of the morality of his time, exploring new paths for philosophical inquiry." },
+            { id: 6, title: "Meditations", author: "Marcus Aurelius", year: "c. 161–180 AD", category: "Philosophy", description: "A series of personal writings by the Roman Emperor and Stoic philosopher." },
+            { id: 7, title: "As a Man Thinketh", author: "James Allen", year: 1903, category: "Self-Development", description: "A short, powerful essay on the power of thought to shape character and circumstance." },
+            { id: 8, title: "The Art of War", author: "Sun Tzu", year: "c. 5th century BC", category: "Self-Development", description: "An ancient Chinese military treatise still widely applied to business and strategy today." },
+            { id: 9, title: "The History of the Decline and Fall of the Roman Empire (Abridged)", author: "Edward Gibbon", year: 1776, category: "History", description: "A monumental work charting the course of the Roman Empire from the 2nd to the 15th century." },
+            { id: 10, title: "The Wealth of Nations", author: "Adam Smith", year: 1776, category: "History", description: "A seminal work in classical economics, examining the drivers of national wealth." }
+        ];
+
+        let currentView = 'home';
+        const contentDiv = document.getElementById('app-content');
+
+        // --- Utility Functions ---
+
+        /**
+         * Renders a single eBook card.
+         * @param {object} book - The book data object.
+         */
+        function renderBookCard(book) {
+            return `
+                <div class="bg-white rounded-xl shadow-lg p-6 flex flex-col transition duration-300 hover:shadow-xl border border-gray-100">
+                    <h3 class="text-xl font-bold text-indigo-700 mb-2">${book.title}</h3>
+                    <p class="text-sm text-gray-600 mb-1">
+                        <strong class="font-semibold">Author:</strong> ${book.author}
+                    </p>
+                    <p class="text-sm text-gray-600 mb-3">
+                        <strong class="font-semibold">Year:</strong> ${book.year}
+                    </p>
+                    <p class="text-gray-700 mb-4 flex-grow text-sm">${book.description}</p>
+                    <div class="mt-auto">
+                        <a href="https://example.com/download/${book.id}.pdf" target="_blank" class="download-btn w-full inline-block text-center bg-indigo-600 text-white py-2 px-4 rounded-lg font-semibold shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                            Download Free
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Renders a category section.
+         * @param {string} category - The category name.
+         * @param {Array<object>} books - Array of books in that category.
+         */
+        function renderCategorySection(category, books) {
+            return `
+                <section class="mb-12">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-indigo-200 pb-2">${category}</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${books.map(renderBookCard).join('')}
+                    </div>
+                </section>
+            `;
+        }
+
+
+        // --- Page Renders ---
+
+        function renderHomePage() {
+            // Group books by category
+            const categories = [...new Set(ebooks.map(book => book.category))];
+            const sortedCategories = ["Literature", "Science", "Philosophy", "Self-Development", "History"].filter(c => categories.includes(c));
+            
+            const categoriesHtml = sortedCategories.map(category => {
+                const filteredBooks = ebooks.filter(book => book.category === category);
+                return renderCategorySection(category, filteredBooks);
+            }).join('');
+
+            return `
+                <div class="text-center mb-10">
+                    <h1 class="text-5xl md:text-6xl font-extrabold text-indigo-700 mb-2">
+                        புத்தகம்
+                        <span class="text-gray-400 align-top text-sm ml-1">(Puthagam)</span>
+                    </h1>
+                    <p class="text-xl md:text-2xl text-gray-600 font-light">Free E-Book Collection</p>
+                </div>
+                ${categoriesHtml}
+            `;
+        }
+
+        function renderAboutUsPage() {
+            return `
+                <div class="max-w-4xl mx-auto bg-white p-8 rounded-xl shadow-lg border border-gray-100">
+                    <h1 class="text-4xl font-bold text-indigo-700 mb-6 border-b pb-2">About Puthagam</h1>
+                    
+                    <div class="space-y-6 text-lg text-gray-700">
+                        <p>
+                            In the modern, fast-paced world dominated by quick media consumption, the timeless act of reading a book remains fundamentally important. Reading is not just a leisure activity; it is a critical investment in cognitive development and mental well-being.
+                        </p>
+                        <p>
+                            Books serve as unmatched tools for knowledge transfer and intellectual growth. They offer deep, sustained narratives and complex arguments that train the mind for focus, critical thinking, and nuanced understanding—skills often neglected by fragmented online content. Furthermore, immersing oneself in literature and philosophy is the primary way books improve one's mindset and foster creativity, by exposing the reader to diverse perspectives and intricate human experiences.
+                        </p>
+                        <p>
+                            The purpose of <strong class="text-indigo-600">புத்தகம் (Puthagam)</strong> is simple: to promote a free and accessible public-domain reading culture worldwide. By curating and making readily available books whose copyrights have expired, we ensure that foundational works of literature, science, and history are available to everyone, regardless of economic background. We believe that universal access to knowledge is the key to personal and collective enlightenment.
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderContactPage() {
+            return `
+                <div class="max-w-2xl mx-auto text-center bg-white p-8 rounded-xl shadow-lg border border-gray-100">
+                    <h1 class="text-4xl font-bold text-indigo-700 mb-6 border-b pb-2">Contact</h1>
+                    
+                    <p class="text-xl text-gray-700 mb-8">
+                        Owner Name: <strong class="text-indigo-600">Ajmal Bop</strong>
+                    </p>
+                    
+                    <a href="https://instagram.com/ajmal_bop" target="_blank" class="download-btn inline-flex items-center justify-center bg-pink-600 text-white py-3 px-8 rounded-full font-bold text-lg shadow-xl hover:bg-pink-700 focus:outline-none focus:ring-4 focus:ring-pink-300 transition duration-300">
+                        <!-- Instagram Icon (Inline SVG) -->
+                        <svg class="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4c0 3.2-2.6 5.8-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8C2 4.6 4.6 2 7.8 2zm-.2 2.1C5.4 4.1 4.1 5.4 4.1 7.6v8.8c0 2.2 1.3 3.5 3.5 3.5h8.8c2.2 0 3.5-1.3 3.5-3.5V7.6c0-2.2-1.3-3.5-3.5-3.5H7.6zm9.6.9c0 .7-.6 1.3-1.3 1.3s-1.3-.6-1.3-1.3.6-1.3 1.3-1.3 1.3.6 1.3 1.3zM12 9c-1.6 0-3 1.4-3 3s1.4 3 3 3 3-1.4 3-3-1.4-3-3-3zm0 4.8c-.9 0-1.8-.7-1.8-1.8s.7-1.8 1.8-1.8 1.8.7 1.8 1.8-.7 1.8-1.8 1.8z"/>
+                        </svg>
+                        Connect on Instagram
+                    </a>
+                </div>
+            `;
+        }
+
+        /**
+         * Main function to render the current page content.
+         */
+        function renderView() {
+            let html = '';
+            // Determine which content to render
+            switch (currentView) {
+                case 'about':
+                    html = renderAboutUsPage();
+                    break;
+                case 'contact':
+                    html = renderContactPage();
+                    break;
+                case 'home':
+                default:
+                    html = renderHomePage();
+                    break;
+            }
+            contentDiv.innerHTML = html;
+            updateNavLinks();
+        }
+
+        /**
+         * Updates the active state of navigation links.
+         */
+        function updateNavLinks() {
+            const links = document.querySelectorAll('.nav-link');
+            links.forEach(link => {
+                link.classList.remove('active');
+                if (link.id === `nav-${currentView}`) {
+                    link.classList.add('active');
+                }
+            });
+
+            // Update mobile menu active state (simple approach)
+            const mobileLinks = document.getElementById('mobile-menu').querySelectorAll('a');
+            mobileLinks.forEach(link => {
+                link.classList.remove('text-indigo-600', 'font-extrabold', 'bg-indigo-50');
+                if (link.textContent.toLowerCase().includes(currentView)) {
+                    link.classList.add('text-indigo-600', 'font-extrabold', 'bg-indigo-50');
+                }
+            });
+        }
+
+        /**
+         * Handles navigation between pages.
+         * @param {string} viewName - The name of the view to navigate to.
+         * @param {Event} event - The click event.
+         */
+        function navigate(viewName, event) {
+            event.preventDefault();
+            currentView = viewName;
+            renderView();
+            // Close mobile menu after navigation
+            document.getElementById('mobile-menu').classList.add('hidden');
+        }
+        
+        // --- Event Listeners and Initial Load ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initial render of the Home page
+            renderView();
+
+            // Toggle Mobile Menu
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+        });
+    </script>
+</body>
+</html>
